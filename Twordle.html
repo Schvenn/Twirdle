@@ -151,12 +151,6 @@ button:active,.key:active{transform:scale(0.95);}
 
 #footerArea{margin-top:20px; text-align:left; padding-bottom:20px; font-size:8px;}
 
-@media(max-height:1080px){#headerRow,#layout{transform:scale(.62); transform-origin:top center;}}
-
-@media(min-height:1081px) and (max-height:1280px){#headerRow,#layout{transform:scale(.78); transform-origin:top center;}}
-
-@media(min-height:1281px) and (max-height:1440px){#headerRow,#layout{transform:scale(.92); transform-origin:top center;}}
-
 @media(max-width:1000px){body{padding:10px;} #headerRow{grid-template-columns:minmax(0,1fr);} #layout{grid-template-columns:minmax(0,1fr); gap:15px;} #statsPanel{order:2; width:auto;} #gamePanel{order:1; min-width:0;} #sidePanel{order:4; position:relative; width:100%;} #cheatPanel,#profilePanel{min-width:0;} .tile{width:48px; height:48px; font-size:26px;} .key{width:27px; padding:9px 0; margin:1px;}}
 
 @media(max-width:1000px) and (max-height:800px){#board .tile{width:min(10vw,40px); height:min(10vw,40px); font-size:min(7vw,26px);}}
@@ -524,6 +518,13 @@ let totalscore = 0;
 let highscore = 0;
 const audiocontext = new (window.AudioContext || window.webkitAudioContext)();
 const ismobile = navigator.maxTouchPoints > 0;
+
+// ------------------------ SIZING ----------------------------------------------------------------
+function updatescale(){const scale = Math.min(1, window.innerHeight / 930);
+document.getElementById("headerRow").style.transform = `scale(${scale})`;
+document.getElementById("layout").style.transform = `scale(${scale})`;
+document.getElementById("headerRow").style.transformOrigin = "top center";
+document.getElementById("layout").style.transformOrigin = "top center";}
 
 
 // ------------------------ DICTIONARY ------------------------------------------------------------
@@ -1593,6 +1594,9 @@ document.getElementById("guess").focus();});
 
 if(window.visualViewport){window.visualViewport.addEventListener("resize",()=>{document.body.classList.toggle("keyboardOpen",window.visualViewport.height < window.innerHeight * 0.75);});}
 
+window.addEventListener("resize", updatescale);
+
+
 // ------------------------ INITIALIZATION --------------------------------------------------------
 async function initialize(){const savedDictionary = localStorage.getItem("twordleDictionary") || "Twordle.txt";
 document
@@ -1609,6 +1613,8 @@ updateProfileButton();
 document.getElementById("profilePanel").style.display = profileEnabled ? "block" : "none";
 updateProfileWords();}
 
+
+updatescale();
 initialize();
 </script>
 
