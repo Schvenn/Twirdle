@@ -520,7 +520,7 @@ const audiocontext = new (window.AudioContext || window.webkitAudioContext)();
 const ismobile = navigator.maxTouchPoints > 0;
 
 // ------------------------ SIZING ----------------------------------------------------------------
-function updatescale(){const scale = Math.min(1, window.innerHeight / 930);
+function updatescale(){const scale = Math.min(1, window.innerHeight / 890);
 document.getElementById("headerRow").style.transform = `scale(${scale})`;
 document.getElementById("layout").style.transform = `scale(${scale})`;
 document.getElementById("headerRow").style.transformOrigin = "top center";
