@@ -230,11 +230,14 @@ While working towards the solution, the score will update:<br>
 <small>Progress only shows how close you are to solving the word, not your final score.</small>
 
 <p><b>❌ Penalties:</b><br>
-<ul><li>Replaying a known invalid letter costs you 1 additional point each time you replay it, for an accumulative penalty as high as 10 points (1+2+3+4).</li>
-<li>Hints costs 5 points each.</li>
+<ul><li>Replaying a known invalid letter costs 1 additional point each time you reuse it, up to a maximum cumulative penalty of 10 points (1+2+3+4).</li>
+<li>Hints costs 10 points each.</li>
 <li>Invalid words cost 10 points each.</li>
-<li>Undo costs 15 points each use.</li>
-<li>Using the Cheat panel costs 20 points, once per turn.</li></ul></p>
+<li>5 invalid words in a single game is counted as a loss.</li>
+<li>Undo costs 15 points per use.</li>
+<li>Using the Cheat panel costs 10 points per turn number. For example, 10 points on turn 1, but 50 points on turn 5.</li>
+<li>While penalties can reduce your score below 0 during a game, your final score will never be less than 0.</li></ul></p>
+So, keep penalties in mind if you want to keep your average score up, because those 0 point wins still hurt.
 </div>
 </div>
 </div>
@@ -509,7 +512,6 @@ let previousMatches = dictionary.length;
 let profile = {};
 let score = 0;
 let penaltyscore = 0;
-let cheatpenaltyapplied = false;
 let grayletteruses = {};
 let progressscore = 0;
 let positionvalues = [0,0,0,0,0];
@@ -683,7 +685,7 @@ confirmdefinitionoverride = false;
 
 if(pendingcustomword){invalidWords = Math.max(0,invalidWords - 1);
 totalInvalidWords = Math.max(0,totalInvalidWords - 1);
-penaltyscore = Math.max(0,penaltyscore - 10);
+penaltyscore = penaltyscore - 10;
 updateLiveScore();
 updateStats();
 pendinggameover = false;
@@ -794,8 +796,9 @@ document.getElementById("definitionExample").textContent = entry.example
 ? `Example: ${entry.example}`
 : "";
 definitionlink.innerHTML = entry.link || `<hr><a href="https://www.thefreedictionary.com/${word}" target="_blank" rel="noopener noreferrer">Look up ${word} ↗</a>`;}
-else{document.getElementById("definitionText").textContent = "Definition unavailable.";
-definitionlink.innerHTML = `<hr><a href="https://www.thefreedictionary.com/${word}" target="_blank" rel="noopener noreferrer">Look up ${word} ↗</a>`;}
+else{document.getElementById("definitionText").innerHTML = `Definition unavailable.<br><br>
+<span class="addWordLink" onclick="toggleDefinition();showAddWordPopup('${word.toLowerCase()}')">➕ Add a definition for this word</span>`;
+definitionlink.innerHTML =`<hr><a href="https://www.thefreedictionary.com/${word}" target="_blank" rel="noopener noreferrer">Look up ${word} ↗</a>`;}
 
 document.getElementById("definitionPopup").style.display = "flex";}
 
@@ -823,7 +826,12 @@ remaining[idx] = null;}}
 
 return colors;}
 
-function updateScoreBoard(value){document.getElementById("scoreBoard").textContent = Math.max(0,value).toString().padStart(3,"0");}
+function updateScoreBoard(value){const text = value < 0
+? "-" + Math.abs(value).toString().padStart(3,"0")
+: value.toString().padStart(3,"0");
+document.getElementById("scoreBoard").textContent = text;}
+
+function calculateProgressScore(){return progressscore - penaltyscore;}
 
 function updateLiveScore(){updateScoreBoard(calculateProgressScore());}
 
@@ -832,8 +840,6 @@ penaltyscore = 0;
 positionvalues = [0,0,0,0,0];
 grayletteruses = {};
 updateLiveScore();}
-
-function calculateProgressScore(){return Math.max(0, progressscore - penaltyscore);}
 
 function addLetterProgress(colors){for(let i = 0;i < 5;i++){let value = 0;
 
@@ -865,6 +871,8 @@ grayletteruses = {};
 for(const row of board){addLetterProgress(row.colors);
 applyGrayPenalties(row.word.toLowerCase(),row.colors);}
 updateLiveScore();}
+
+function finalizeScore(){updateScoreBoard(Math.max(0, calculateProgressScore()));}
 
 function calculateFinalScore(answer, turnSolved){let finalscore = 50;
 finalscore += getSolveBonus(turnSolved);
@@ -911,12 +919,10 @@ document
 updateProfileButton();
 setMessage("Player Profile turned off.","notice");}
 
-if(turn > 0 && lastCheatTurn !== turn){totalCheats++;
-lastCheatTurn = turn;}
-
-if(turn > 0 && !cheatpenaltyapplied){penaltyscore += 20;
-updateLiveScore();
-cheatpenaltyapplied = true;}
+if(turn > 0 && turn <6 && lastCheatTurn !== turn){totalCheats++;
+penaltyscore += turn * 10;
+lastCheatTurn = turn;
+updateLiveScore();}
 
 beep(500,0.05,"triangle",0.03);
 setTimeout(()=>beep(700,0.05,"triangle",0.03),50);
@@ -964,7 +970,7 @@ if(revealed.length >= 4){setMessage("No more hints available.","warning");
 return;}
 
 for(let i=0;i<4;i++){if(!revealed.includes(i)){hintedPositions.push(i);
-penaltyscore += 5;
+penaltyscore += 10;
 updateLiveScore();
 totalHints++;
 updateStats();
@@ -1320,7 +1326,8 @@ setTimeout(()=>beep(1047,0.35,"square"),250);
 return;}
 turn++;
 
-if(turn >= 6){setMessage(`Answer: ${answer.toUpperCase()}${definitionLink(answer)}`, "error");
+if(turn >= 6){finalizeScore();
+setMessage(`Answer: ${answer.toUpperCase()}${definitionLink(answer)}`, "error");
 
 playLoseSound();
 
@@ -1401,7 +1408,8 @@ else{beep(300,0.02,"square",0.02);}
 renderBoard();
 if(i === 4){board.activeRow = -1;}},i * 200);}}
 
-function loseGameInvalidWords(){showaddword = false;
+function loseGameInvalidWords(){finalizeScore();
+showaddword = false;
 setMessage(`Too many invalid words. Answer: ${answer.toUpperCase()}${definitionLink(answer)}`, "error");
 document.getElementById("guess").value = "";
 gameover = true;
@@ -1430,7 +1438,6 @@ turn = 0;
 gameover = false;
 hintedPositions = [];
 lastCheatTurn = -1;
-cheatpenaltyapplied = false;
 
 document
 .getElementById("cheatPanel")
