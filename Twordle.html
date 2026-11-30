@@ -488,6 +488,7 @@ let confirmdefinitionoverride = false;
 let editingdefinition = false;
 let customdictionary = {};
 let showaddword = false;
+let addwordfromdictionary = false;
 let pendinggameover = false;
 let pendingcustomword = "";
 let pendingdeleteword = "";
@@ -657,6 +658,7 @@ document.getElementById("addWordPopup").style.display = "none";}
 
 function cancelAddWord(){hideAddWordPopup();
 confirmdefinitionoverride = false;
+addwordfromdictionary = false;
 if(pendinggameover) {loseGameInvalidWords();}}
 
 function getWordEntry(word){word = word.toLowerCase();
@@ -708,8 +710,9 @@ setMessage(dictionary.includes(word)
 : `${word.toUpperCase()} added to your custom dictionary.`,
 "notice");
 
-if(document.getElementById("guess").value){submitGuess();}
-else{modifyCustomDictionary();}}
+if(addwordfromdictionary){addwordfromdictionary = false;
+modifyCustomDictionary();}
+else if(document.getElementById("guess").value){submitGuess();}}
 
 function modifyCustomDictionary(){refreshCustomDictionary();
 toggleCustomDictionary();}
@@ -733,7 +736,8 @@ html += `<div class="customdictionaryword">
 <div class="customdictionarywordname">${word.toUpperCase()}</div>
 <div class="customdictionarywordtype">${entry.type}</div>
 <div>${entry.definition || ""}${entry.example ? `<hr>${entry.example}` : ""}</div>
-<div class="deletecustomword" onclick="deleteCustomWord('${word}')">❌</div></div>`;}
+<div style="text-align:center;"><span class="profileword" onclick="addwordfromdictionary=true;confirmdefinitionoverride=true;toggleCustomDictionary();showAddWordPopup('${word}',true)">🖉</span>
+ <span class="deletecustomword" onclick="deleteCustomWord('${word}')">❌</span></div></div>`;}
 html += `<br>`;}
 document.getElementById("customDictionaryList").innerHTML = html;}
 
@@ -749,6 +753,7 @@ toggleDeleteCustomWordPopup();
 refreshCustomDictionary();}
 
 function newCustomWord(){confirmdefinitionoverride = false;
+addwordfromdictionary = true;
 toggleCustomDictionary();
 pendingcustomword = "";
 pendinggameover = false;
