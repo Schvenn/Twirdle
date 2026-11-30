@@ -73,6 +73,11 @@ th{background:#227; font-weight:bold;}
 #definitionType{color:#ffff00; margin-bottom:10px; font-style:italic;}
 #definitionText{color:#ffffff; margin-bottom:15px;}
 #definitionExample{color:#cccccc; font-size:14px;}
+.definitionLookupRow{display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:14px;}
+.definitionLookupRow a{color:#7db4ff; text-decoration:none;}
+.definitionLookupRow a:hover{text-decoration:underline;}
+.modifyDefinitionLink{cursor:pointer; color:#7db4ff;}
+.modifyDefinitionLink:hover{text-decoration:underline;}
 .definitionLink{margin-top:10px; cursor:pointer; text-decoration:none;}
 
 .sectionTitle{font-size:11px; font-weight:700; letter-spacing:1.5px; color:#999; margin:18px 0 8px 0; cursor:pointer;}
@@ -480,6 +485,7 @@ let pendingDictionary = null;
 let currentDictionary = "Twordle.txt";
 let definitions = {};
 let confirmdefinitionoverride = false;
+let editingdefinition = false;
 let customdictionary = {};
 let showaddword = false;
 let pendinggameover = false;
@@ -620,9 +626,12 @@ catch(e){}
 try {document.cookie = "twordleCustomDictionary=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";}
 catch(e){}}
 
-function showAddWordPopup(word){pendingcustomword = (word || "").toLowerCase();
-document.getElementById("customWordType").selectedIndex = 0;
-document.getElementById("customWordDefinition").value = "";
+function showAddWordPopup(word, editmode = false){pendingcustomword = (word || "").toLowerCase();
+const entry = editmode ? getWordEntry(pendingcustomword) : null;
+document.getElementById("customWordType").value = entry?.type || "noun";
+document.getElementById("customWordDefinition").value = entry?.definition || "";
+document.getElementById("customWordExample").value = entry?.example || "";
+document.querySelector("#addWordPopup button").textContent = entry ? "Save Changes" : "Add Word";
 const help = document.getElementById("customWordHelp");
 help.innerHTML = '<a id="customWordLookup" href="https://www.thefreedictionary.com" target="_blank" rel="noopener noreferrer">Look up definition ↗</a>';
 const lookup = document.getElementById("customWordLookup");
@@ -647,6 +656,7 @@ function hideAddWordPopup(){confirmdefinitionoverride = false;
 document.getElementById("addWordPopup").style.display = "none";}
 
 function cancelAddWord(){hideAddWordPopup();
+confirmdefinitionoverride = false;
 if(pendinggameover) {loseGameInvalidWords();}}
 
 function getWordEntry(word){word = word.toLowerCase();
@@ -738,7 +748,8 @@ pendingdeleteword = "";
 toggleDeleteCustomWordPopup();
 refreshCustomDictionary();}
 
-function newCustomWord(){toggleCustomDictionary();
+function newCustomWord(){confirmdefinitionoverride = false;
+toggleCustomDictionary();
 pendingcustomword = "";
 pendinggameover = false;
 document.getElementById("customWordType").selectedIndex = 0;
@@ -793,7 +804,8 @@ document.getElementById("definitionText").innerHTML = entry.definition || "Defin
 document.getElementById("definitionExample").textContent = entry.example
 ? `Example: ${entry.example}`
 : "";
-definitionlink.innerHTML = entry.link || `<hr><a href="https://www.thefreedictionary.com/${word}" target="_blank" rel="noopener noreferrer">Look up ${word} ↗</a>`;}
+definitionlink.innerHTML = `<hr><div class="definitionLookupRow"><a href="https://www.thefreedictionary.com/${word}" target="_blank" rel="noopener noreferrer">Look up ${word.toUpperCase()} ↗</a>
+<span class="modifyDefinitionLink" onclick="confirmdefinitionoverride=true;toggleDefinition();showAddWordPopup('${word.toLowerCase()}',true)">Modify Definition 🖉</span></div>`;}
 else{document.getElementById("definitionText").innerHTML = `Definition unavailable.<br><br>
 <span class="addWordLink" onclick="toggleDefinition();showAddWordPopup('${word.toLowerCase()}')">➕ Add a definition for this word</span>`;
 definitionlink.innerHTML =`<hr><a href="https://www.thefreedictionary.com/${word}" target="_blank" rel="noopener noreferrer">Look up ${word} ↗</a>`;}
