@@ -42,6 +42,9 @@ th{background:#227; font-weight:bold;}
 #customDictionaryContent button.close,#dictionaryContent button.close{position:absolute; top:10px; right:10px;}
 #helpContent,#scoreContent{display:flex; flex-direction:column; padding:0;}
 
+.submitDictionary{cursor:pointer; font-weight:bold; color:#7db4ff}
+.submitDictionary::before{content:"@"; color:#ff3333; font-size:22px; font-weight:bold; margin-right:6px; vertical-align:middle;}
+
 .popupHeader{flex-shrink:0; background:#222; padding:5px; border-bottom:1px solid #444;}
 .popupBody{padding:25px; overflow-y:auto;}
 
@@ -100,7 +103,7 @@ th{background:#227; font-weight:bold;}
 .cheatBox{background:#261212; border-color:#a94442; color:#ff8f8f;}
 .undoBox{background:#300909; border-color:#d14a4a; color:#ffb0b0;}
 
-#customDictionaryList,#dictionaryList{margin-top:15px; max-height:60vh;	overflow-y:auto;}
+#customDictionaryList,#dictionaryList{margin-top:15px; max-height:60vh;	overflow-y:auto; margin-bottom:5px;}
 #customDictionaryCount,#dictionaryCount{text-align:center; color:#cccccc; margin-top:-10px; margin-bottom:10px; font-size:14px;}
 .customdictionaryword,.dictionaryword{display:grid; grid-template-columns:80px 120px 1fr 40px; gap:10px; align-items:center; border-bottom:1px solid #444; padding:6px 0;}
 .customdictionarywordname,.dictionarywordname{color:#ffffb3; font-weight:bold;}
@@ -158,7 +161,7 @@ button:active,.key:active{transform:scale(0.95);}
 
 @media(max-width:1000px){body{padding:10px;} #headerRow{grid-template-columns:minmax(0,1fr);} #layout{grid-template-columns:minmax(0,1fr); gap:15px;} #statsPanel{order:2; width:auto;} #gamePanel{order:1; min-width:0;} #sidePanel{order:4; position:relative; width:100%;} #cheatPanel,#profilePanel{min-width:0;} .tile{width:48px; height:48px; font-size:26px;} .key{width:27px; padding:9px 0; margin:1px;}}
 
-@media(max-width:1000px) and (max-height:700px){body{padding:5px;} #title{font-size:28px; letter-spacing:2px; line-height:16px;} #headerRow h1{margin:0 0 5px 0;} #message{margin-top:0px; margin-bottom:15px; min-height:24px;} #board .tile{width:min(8vw,34px); height:min(8vw,34px); font-size:min(6vw,24px);} .key{width:28px; height:28px; padding:1px 1px; font-size:24px;} .key.special{margin-top:5px; width:45px; line-height:28px;} #statsPanel{margin-top:35px;} input{width:120px; height:28px; font-size:26px; line-height:28px;}}
+@media(max-width:1000px) and (max-height:700px){body{padding:5px;} #title{font-size:28px; letter-spacing:2px; line-height:16px;} #headerRow h1{margin:0 0 5px 0;} #message{margin-top:0px; margin-bottom:15px; min-height:24px;} #board .tile{width:min(8vw,34px); height:min(8vw,34px); font-size:min(6vw,24px);} .key{width:28px; height:28px; padding:1px 1px; font-size:24px;} .key.special{margin-top:5px; width:45px; line-height:28px;} #statsPanel{margin-top:35px;} input{width:120px; height:28px; font-size:26px; line-height:28px;} .customdictionaryword{grid-template-columns:80px 1fr; grid-template-areas: "word definition" "type example" "actions actions"; gap:4px 10px;} .customdictionarywordname{grid-area:word;} .customdictionarywordtype{grid-area:type;} .customdictionarydefinition{grid-area:definition;} .customdictionaryexample{grid-area:example;} .customdictionaryactions{grid-area:actions;} #customDictionaryList{max-height:45vh;}}
 </style>
 
 </head>
@@ -285,7 +288,7 @@ So, keep penalties in mind if you want to keep your average score up, because th
 <hr>
 <div id="customDictionaryList"></div>
 <div style="text-align:center;">
-<span class="submitDictionary" onclick="submitDictionary()">🖂 Submit Dictionary Updates</span>
+<span class="submitDictionary" onclick="submitDictionary()">Submit Dictionary Updates</span>
 </div>
 </div>
 </div>
@@ -736,8 +739,8 @@ html += `<div class="customdictionaryword">
 <div class="customdictionarywordname">${word.toUpperCase()}</div>
 <div class="customdictionarywordtype">${entry.type}</div>
 <div>${entry.definition || ""}${entry.example ? `<hr>${entry.example}` : ""}</div>
-<div style="text-align:center;"><span class="profileword" onclick="addwordfromdictionary=true;confirmdefinitionoverride=true;toggleCustomDictionary();showAddWordPopup('${word}',true)">🖉</span>
- <span class="deletecustomword" onclick="deleteCustomWord('${word}')">❌</span></div></div>`;}
+<div style="text-align:center;"><span class="profileword" onclick="addwordfromdictionary=true;confirmdefinitionoverride=true;toggleCustomDictionary();showAddWordPopup('${word}',true)">✏️</span>
+<span class="deletecustomword" onclick="deleteCustomWord('${word}')">❌</span></div></div>`;}
 html += `<br>`;}
 document.getElementById("customDictionaryList").innerHTML = html;}
 
@@ -810,7 +813,7 @@ document.getElementById("definitionExample").textContent = entry.example
 ? `Example: ${entry.example}`
 : "";
 definitionlink.innerHTML = `<hr><div class="definitionLookupRow"><a href="https://www.thefreedictionary.com/${word}" target="_blank" rel="noopener noreferrer">Look up ${word.toUpperCase()} ↗</a>
-<span class="modifyDefinitionLink" onclick="confirmdefinitionoverride=true;toggleDefinition();showAddWordPopup('${word.toLowerCase()}',true)">Modify Definition 🖉</span></div>`;}
+<span class="modifyDefinitionLink" onclick="confirmdefinitionoverride=true;toggleDefinition();showAddWordPopup('${word.toLowerCase()}',true)">Modify Definition ✏️</span></div>`;}
 else{document.getElementById("definitionText").innerHTML = `Definition unavailable.<br><br>
 <span class="addWordLink" onclick="toggleDefinition();showAddWordPopup('${word.toLowerCase()}')">➕ Add a definition for this word</span>`;
 definitionlink.innerHTML =`<hr><a href="https://www.thefreedictionary.com/${word}" target="_blank" rel="noopener noreferrer">Look up ${word} ↗</a>`;}
